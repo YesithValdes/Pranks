@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>¡Has sido hackeado!</title>
+  <style>
+    body {
+      background: black;
+      color: #00ff00;
+      font-family: 'Courier New', Courier, monospace;
+      margin: 0;
+      overflow: hidden;
+    }
+    #terminal {
+      padding: 20px;
+      font-size: 1.2em;
+      white-space: pre-wrap;
+      min-height: 100vh;
+    }
+    .blink {
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+    #final {
+      display: none;
+      color: white;
+      background: #222;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      justify-content: center;
+      align-items: center;
+      font-size: 2em;
+      z-index: 10;
+      text-align: center;
+    }
+    #flash {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: black;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div id="terminal"></div>
+  <div id="final">
+    <p>¡What!<br>
+    I told you not to press<br>
+    <b>¡Got it!</b></p>
+  </div>
+  <div id="flash"></div>
+  <div id="start" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:100;background:black;color:#00ff00;display:flex;align-items:center;justify-content:center;font-size:2em;cursor:pointer;">
+    No presiones la pantalla
+  </div>
+  <script>
+    // Intentar pantalla completa
+    function goFullScreen() {
+      const el = document.documentElement;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      else if (el.msRequestFullscreen) el.msRequestFullscreen();
+    }
+    setTimeout(goFullScreen, 500);
+
+    // Bloquear teclado
+    let blockKeys = true;
+    let blockEsc = true; // NUEVA VARIABLE
+
+    function preventKeys(e) {
+      // Bloquea todas las teclas si blockKeys es true
+      if (blockKeys) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+      // Bloquea solo Escape si blockEsc es true
+      if (blockEsc && (e.key === "Escape" || e.keyCode === 27)) {
+        e.preventDefault();
+        e.stopPropagation();
+        return false;
+      }
+    }
+    window.addEventListener('keydown', preventKeys, true);
+
+    // Efecto de parpadeo de pantalla
+    function flashScreen(times, cb) {
+      const flash = document.getElementById('flash');
+      let count = 0;
+      function doFlash() {
+        flash.style.display = 'block';
+        setTimeout(() => {
+          flash.style.display = 'none';
+          count++;
+          if (count < times) setTimeout(doFlash, 150);
+          else if (cb) cb();
+        }, 100);
+      }
+      doFlash();
+    }
+
+    const lines = [
+      "Conectando al servidor...",
+      "Estableciendo conexión segura...",
+      "Acceso concedido.",
+      "Obteniendo dirección IP...",
+      "IP detectada: 192.168.1.13",
+      "Escaneando puertos...",
+      "Puerto 80 abierto.",
+      "Puerto 443 abierto.",
+      "Accediendo a archivos personales...",
+      "Descargando documentos...",
+      "Descargando fotos...",
+      "Descargando historial de navegación...",
+      "Extrayendo contraseñas guardadas...",
+      "Contraseña encontrada: 123456",
+      "Contraseña encontrada: password",
+      "Enviando datos a servidor remoto...",
+      "Eliminando archivos del sistema...",
+      "Formateando disco duro...",
+      "Conectando al servidor...",
+      "Estableciendo conexión segura...",
+      "Acceso concedido.",
+      "Obteniendo dirección IP...",
+      "IP detectada: 192.168.1.13",
+      "Escaneando puertos...",
+      "Puerto 80 abierto.",
+      "Puerto 443 abierto.",
+      "Accediendo a archivos personales...",
+      "Descargando documentos...",
+      "Descargando fotos...",
+      "Descargando historial de navegación...",
+      "Extrayendo contraseñas guardadas...",
+      "Contraseña encontrada: 123456",
+      "Contraseña encontrada: password",
+      "Enviando datos a servidor remoto...",
+      "Eliminando archivos del sistema...",
+      "Formateando disco duro...",
+      "Conectando al servidor...",
+      "Estableciendo conexión segura...",
+      "Acceso concedido.",
+      "Obteniendo dirección IP...",
+      "IP detectada: 192.168.1.13",
+      "Escaneando puertos...",
+      "Puerto 80 abierto.",
+      "Puerto 443 abierto.",
+      "Accediendo a archivos personales...",
+      "Descargando documentos...",
+      "Descargando fotos...",
+      "Descargando historial de navegación...",
+      "Extrayendo contraseñas guardadas...",
+      "Contraseña encontrada: 123456",
+      "Contraseña encontrada: password",
+      "Enviando datos a servidor remoto...",
+      "Eliminando archivos del sistema...",
+      "Formateando disco duro...",
+      "Proceso completado.",
+      "",
+      "¿What? 😜"
+    ];
+    let i = 0;
+    const terminal = document.getElementById('terminal');
+    let popupsOpened = false;
+    function openPopups() {
+      for (let j = 0; j < 10; j++) {
+        const popup = window.open(
+          '', 
+          '_blank', 
+          'width=300,height=200,left=' + (100 + j*30) + ',top=' + (100 + j*30)
+        );
+        if (popup) {
+          popup.document.write('<h2 style="color:#00ff00;background:black;font-family:Courier">¡Has sido hackeado!</h2>');
+          popup.document.body.style.background = 'black';
+        }
+      }
+      popupsOpened = true;
+    }
+
+    function startPrank() {
+      document.getElementById('start').style.display = 'none';
+      goFullScreen();
+      // Bloquea Escape por 10 segundos
+      blockEsc = true;
+      setTimeout(() => { blockEsc = false; }, 10000);
+      typeLine();
+    }
+
+    // Cambia typeLine para abrir popups solo si no se han abierto
+    function typeLine() {
+      if (i < lines.length) {
+        terminal.innerHTML += lines[i] + '\n';
+        i++;
+        if (lines[i-1].includes("Formateando")) {
+          flashScreen(8, () => setTimeout(typeLine, 200));
+          blockKeys = true;
+          if (!popupsOpened) openPopups();
+          setTimeout(() => { blockKeys = false; }, 4000);
+        } else {
+          setTimeout(typeLine, 100); // Más rápido
+        }
+      } else {
+        setTimeout(showFinal, 800);
+      }
+    }
+    function showFinal() {
+      document.getElementById('final').style.display = 'flex';
+      blockKeys = false;
+      // Salir de pantalla completa después de la broma
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+    // Efecto de cursor parpadeante
+    setInterval(() => {
+      terminal.innerHTML = terminal.innerHTML.replace(/_$/, '') + '_';
+    }, 500);
+    // Iniciar animación
+    document.getElementById('start').addEventListener('click', startPrank);
+  </script>
+</body>
+</html>
+
+
